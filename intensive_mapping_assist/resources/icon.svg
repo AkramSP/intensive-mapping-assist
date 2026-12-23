@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="imaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#0F3D56"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="imaRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#2DD4BF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- High-contrast rounded badge visible on both light and dark QGIS toolbars -->
+  <rect x="4" y="4" width="120" height="120" rx="26" ry="26" fill="url(#imaBg)" stroke="url(#imaRim)" stroke-width="6"/>
+
+  <!-- Subtle outer compass ring -->
+  <circle cx="64" cy="54" r="32" fill="none" stroke="#38BDF8" stroke-width="6.5" stroke-opacity="0.92"/>
+
+  <!-- Bold white center-gap crosshair arms (ultra legible at 16-24 px) -->
+  <line x1="64" y1="14" x2="64" y2="39" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+  <line x1="64" y1="69" x2="64" y2="90" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+  <line x1="20" y1="54" x2="49" y2="54" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+  <line x1="79" y1="54" x2="108" y2="54" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+
+  <!-- Bright amber target bullseye -->
+  <circle cx="64" cy="54" r="10.5" fill="#F59E0B" stroke="#FEF3C7" stroke-width="3.5"/>
+
+  <!-- Bold bottom live tick-mark ruler bar -->
+  <line x1="20" y1="104" x2="108" y2="104" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="22" y1="92" x2="22" y2="106" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="43" y1="96" x2="43" y2="106" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="64" y1="91" x2="64" y2="106" stroke="#FBBF24" stroke-width="5.5" stroke-linecap="round"/>
+  <line x1="85" y1="96" x2="85" y2="106" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="106" y1="92" x2="106" y2="106" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

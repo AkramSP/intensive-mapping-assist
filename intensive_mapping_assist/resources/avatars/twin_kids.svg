@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Sunny tropical backdrop -->
+  <circle cx="64" cy="64" r="58" fill="#FEFCE8" stroke="#FDE047" stroke-width="3"/>
+  <ellipse cx="64" cy="108" rx="44" ry="7" fill="#FEF08A" opacity="0.7"/>
+
+  <!-- Left Cheerful Twin (Yellow Tee + cute swirl hair) -->
+  <path d="M40,36 C36,22 48,18 46,32" fill="none" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22,102 C22,82 58,82 58,102 Z" fill="#FACC15" stroke="#A16207" stroke-width="2"/>
+  <rect x="36" y="76" width="8" height="10" rx="3" fill="#FDBA74"/>
+  <ellipse cx="21" cy="60" rx="4.5" ry="6" fill="#FDBA74" stroke="#9A3412" stroke-width="1.5"/>
+  <ellipse cx="59" cy="60" rx="4.5" ry="6" fill="#FDBA74" stroke="#9A3412" stroke-width="1.5"/>
+  <circle cx="40" cy="58" r="20" fill="#FED7AA" stroke="#9A3412" stroke-width="2.1"/>
+  <!-- Hair cap -->
+  <path d="M21,54 C21,36 59,36 59,54 C53,46 27,46 21,54 Z" fill="#1E293B"/>
+  <!-- Happy eyes & grin -->
+  <circle cx="33" cy="57" r="3.2" fill="#1E293B"/>
+  <circle cx="32" cy="56" r="1.1" fill="#FFFFFF"/>
+  <circle cx="47" cy="57" r="3.2" fill="#1E293B"/>
+  <circle cx="46" cy="56" r="1.1" fill="#FFFFFF"/>
+  <ellipse cx="28" cy="64" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+  <ellipse cx="52" cy="64" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+  <path d="M33,66 Q40,73 47,66" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Right Cheerful Twin (Sky-Blue Tee + joyful wink) -->
+  <path d="M70,102 C70,82 106,82 106,102 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+  <rect x="84" y="76" width="8" height="10" rx="3" fill="#FDBA74"/>
+  <ellipse cx="69" cy="60" rx="4.5" ry="6" fill="#FDBA74" stroke="#9A3412" stroke-width="1.5"/>
+  <ellipse cx="107" cy="60" rx="4.5" ry="6" fill="#FDBA74" stroke="#9A3412" stroke-width="1.5"/>
+  <circle cx="88" cy="58" r="20" fill="#FED7AA" stroke="#9A3412" stroke-width="2.1"/>
+  <!-- Cute rounded hair tuft -->
+  <path d="M69,55 C69,37 107,37 107,55 C101,46 75,46 69,55 Z" fill="#334155"/>
+  <path d="M84,41 L88,33 L92,41 Z" fill="#334155"/>
+  <!-- Wink + sparkle eye & smile -->
+  <circle cx="81" cy="57" r="3.2" fill="#1E293B"/>
+  <circle cx="80" cy="56" r="1.1" fill="#FFFFFF"/>
+  <path d="M91,57 Q95,53 99,57" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="76" cy="64" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+  <ellipse cx="100" cy="64" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+  <path d="M81,66 Q88,73 95,66 Z" fill="#F43F5E" stroke="#9A3412" stroke-width="1.6"/>
+
+  <!-- Playful waving hands & tiny sparkle heart -->
+  <circle cx="22" cy="84" r="5" fill="#FED7AA" stroke="#9A3412" stroke-width="1.6"/>
+  <circle cx="106" cy="84" r="5" fill="#FED7AA" stroke="#9A3412" stroke-width="1.6"/>
+  <path d="M64,25 L66,29.5 L70.5,31 L66,32.5 L64,37 L62,32.5 L57.5,31 L62,29.5 Z" fill="#F59E0B"/>
+</svg>

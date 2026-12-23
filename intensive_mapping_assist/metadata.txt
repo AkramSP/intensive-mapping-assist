@@ -1,0 +1,26 @@
+[general]
+name=Intensive Mapping Assist
+qgisMinimumVersion=3.28
+qgisMaximumVersion=3.99
+supportsQt6=True
+description=Practical QGIS mapping tools for long digitizing sessions: crosshair, multi-format coordinates, live scale bar, split view lock, scale lock, and break or save reminders.
+about=Intensive Mapping Assist brings everyday mapping tools into one compact panel for long digitizing and review sessions in QGIS. It includes a synchronized crosshair across map views, live coordinate readout and Go-To for MGRS, Lat/Lon DD, Lat/Lon DMS, UTM, and Plus Codes, an adjustable on-screen scale bar with tick marks, 50/50 split view lock with header hiding, scale lock with custom presets, custom shortcuts, a break timer with cute avatars, and a project save reminder. All settings and panel positions are saved automatically.
+version=1.0.1
+author=Akram Prihanantya
+email=akram.prihanantya@gmail.com
+repository=https://github.com/AkramSP/intensive-mapping-assist
+tracker=https://github.com/AkramSP/intensive-mapping-assist/issues
+homepage=https://github.com/AkramSP/intensive-mapping-assist
+category=Plugins
+tags=mapping, digitizing, crosshair, coordinates, mgrs, utm, latlon, dms, plus codes, scale bar, scale lock, split view, timer, save reminder
+icon=icon.png
+experimental=False
+deprecated=False
+hasProcessingProvider=no
+changelog=
+    1.0.1
+      - Renamed the main tab to "Mapping Tools" and simplified technical wording across the plugin and documentation.
+      - Shortened the plugin description, metadata, and changelog for easier reading.
+      - Cleaned up documentation wording and removed internal files from the repository.
+    1.0.0
+      - Initial public release with synchronized crosshair, 5-format coordinates, live tick-mark scale bar, 50/50 split lock, header hiding, scale lock, unified settings, break timer with 8 avatars, and project save reminder.

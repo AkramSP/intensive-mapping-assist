@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Warm autumn-blush backdrop -->
+  <circle cx="64" cy="64" r="58" fill="#FFF1F2" stroke="#FECDD3" stroke-width="3"/>
+  <ellipse cx="64" cy="109" rx="42" ry="6.5" fill="#FFE4E6"/>
+
+  <!-- Fluffy striped tail -->
+  <path d="M26,95 C12,84 12,60 28,55" fill="none" stroke="#EA580C" stroke-width="16" stroke-linecap="round"/>
+  <path d="M17,84 Q24,80 28,87" fill="none" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18,71 Q26,68 29,75" fill="none" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="28" cy="55" r="4" fill="#FFF7ED"/>
+
+  <!-- Body -->
+  <ellipse cx="64" cy="88" rx="23" ry="20" fill="#EA580C" stroke="#7C2D12" stroke-width="2.2"/>
+  <ellipse cx="64" cy="92" rx="14" ry="13" fill="#431407"/>
+
+  <!-- Joyful stretching paws -->
+  <path d="M44,82 L31,72" stroke="#EA580C" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="30" cy="71" r="5.5" fill="#431407"/>
+  <path d="M84,82 L97,72" stroke="#EA580C" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="98" cy="71" r="5.5" fill="#431407"/>
+  <ellipse cx="52" cy="106" rx="7.5" ry="4.5" fill="#431407"/>
+  <ellipse cx="76" cy="106" rx="7.5" ry="4.5" fill="#431407"/>
+
+  <!-- Fluffy white-rimmed ears -->
+  <polygon points="36,46 31,20 56,33" fill="#EA580C" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="38,42 35,27 50,35" fill="#FFF7ED"/>
+  <polygon points="92,46 97,20 72,33" fill="#EA580C" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="90,42 93,27 78,35" fill="#FFF7ED"/>
+
+  <!-- Head & cream markings -->
+  <ellipse cx="64" cy="54" rx="27" ry="22" fill="#F97316" stroke="#7C2D12" stroke-width="2.2"/>
+  <ellipse cx="44" cy="60" rx="10" ry="7" fill="#FFF7ED"/>
+  <ellipse cx="84" cy="60" rx="10" ry="7" fill="#FFF7ED"/>
+  <ellipse cx="64" cy="63" rx="12" ry="9" fill="#FFF7ED"/>
+  <!-- Cute eyebrow spots -->
+  <ellipse cx="52" cy="44" rx="5" ry="3" fill="#FFF7ED"/>
+  <ellipse cx="76" cy="44" rx="5" ry="3" fill="#FFF7ED"/>
+
+  <!-- Eyes, nose, smile -->
+  <circle cx="52" cy="53" r="3.8" fill="#1E293B"/>
+  <circle cx="50.8" cy="51.7" r="1.4" fill="#FFFFFF"/>
+  <circle cx="76" cy="53" r="3.8" fill="#1E293B"/>
+  <circle cx="74.8" cy="51.7" r="1.4" fill="#FFFFFF"/>
+  <ellipse cx="64" cy="60" rx="4.2" ry="3" fill="#1E293B"/>
+  <path d="M58,66 Q64,71 70,66" fill="none" stroke="#7C2D12" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

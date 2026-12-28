@@ -6,28 +6,16 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-try:
-    from qgis.PyQt.QtCore import QSize, Qt
-    from qgis.PyQt.QtWidgets import (
-        QDialog,
-        QFrame,
-        QHBoxLayout,
-        QLabel,
-        QPushButton,
-        QVBoxLayout,
-        QWidget,
-    )
-except ImportError:  # pragma: no cover
-    from PyQt5.QtCore import QSize, Qt  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import (  # type: ignore[no-redef]
-        QDialog,
-        QFrame,
-        QHBoxLayout,
-        QLabel,
-        QPushButton,
-        QVBoxLayout,
-        QWidget,
-    )
+from qgis.PyQt.QtCore import QSize, Qt
+from qgis.PyQt.QtWidgets import (
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..core.break_timer import AvatarSpec
 from ..core.icon_factory import format_tooltip, get_icon
@@ -89,7 +77,7 @@ class SaveReminderDialog(QDialog):
             size=self.AVATAR_SIZE_PX,
             fallback_text=avatar_spec.display_name[:3].upper(),
         )
-        card_row.addWidget(self.avatar_widget, 0, Qt.AlignTop)
+        card_row.addWidget(self.avatar_widget, 0, Qt.AlignmentFlag.AlignTop)
 
         col = QVBoxLayout()
         col.setSpacing(6)
@@ -104,7 +92,7 @@ class SaveReminderDialog(QDialog):
             f"border: 1px solid {badge_bd}; border-radius: 9px; "
             f"font-size: 10.5px; font-weight: 700; padding: 1px 6px; }}"
         )
-        col.addWidget(badge, 0, Qt.AlignLeft)
+        col.addWidget(badge, 0, Qt.AlignmentFlag.AlignLeft)
 
         self.lbl_title = QLabel("Quick Save Check!", card)
         self.lbl_title.setStyleSheet("font-size: 14.5px; font-weight: 700; color: #0f172a;")
@@ -174,5 +162,5 @@ class SaveReminderDialog(QDialog):
         self.reject()
 
     def exec_choice(self) -> str:
-        self.exec_()
+        self.exec()
         return self.choice

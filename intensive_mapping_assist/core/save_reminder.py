@@ -7,23 +7,13 @@ from enum import Enum
 import logging
 from typing import Any, Callable, Optional, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
-    from qgis.PyQt.QtWidgets import QPushButton, QWidget
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QPushButton, QWidget  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtWidgets import QPushButton, QWidget
 
-try:
-    from qgis.core import Qgis, QgsProject
+from qgis.core import Qgis, QgsProject
 
-    _HAS_QGIS = True
-except ImportError:  # pragma: no cover
-    Qgis = None  # type: ignore[assignment]
-    QgsProject = None  # type: ignore[assignment]
-    _HAS_QGIS = False
+_HAS_QGIS = True
 
 from .break_timer import BreakTimerManager, format_mmss, resolve_avatar_spec_and_path
 
@@ -108,9 +98,7 @@ class SaveReminderManager(QObject):
         if self._enabled:
             self._timer.start()
 
-    # ------------------------------------------------------------------
     # Properties
-    # ------------------------------------------------------------------
     @property
     def enabled(self) -> bool:
         return self._enabled
@@ -143,9 +131,7 @@ class SaveReminderManager(QObject):
     def reminders_count(self) -> int:
         return self._reminders_count
 
-    # ------------------------------------------------------------------
     # Project Signals & Dirty Detection
-    # ------------------------------------------------------------------
     def _connect_project_signals(self) -> None:
         if not _HAS_QGIS or QgsProject is None:
             return
@@ -222,9 +208,7 @@ class SaveReminderManager(QObject):
 
         return False, "Save action unavailable."
 
-    # ------------------------------------------------------------------
     # Settings & Controls
-    # ------------------------------------------------------------------
     def apply_settings(self, settings: object) -> None:
         self.set_enabled(bool(getattr(settings, "save_reminder_enabled", True)))
         self.set_interval_minutes(int(getattr(settings, "save_reminder_interval_minutes", 15)))
@@ -284,9 +268,7 @@ class SaveReminderManager(QObject):
         if self._remaining_seconds == 0:
             self._handle_due(force=False)
 
-    # ------------------------------------------------------------------
     # MainWindow Auto-Pause on Minimize
-    # ------------------------------------------------------------------
     def attach_main_window(self, main_window: Optional[QWidget]) -> None:
         if main_window is self._watched_window:
             return
@@ -295,8 +277,8 @@ class SaveReminderManager(QObject):
             try:
                 main_window.installEventFilter(self)
                 self._watched_window = main_window
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def detach_main_window(self) -> None:
         win = self._watched_window
@@ -305,15 +287,15 @@ class SaveReminderManager(QObject):
         if _alive(win):
             try:
                 win.removeEventFilter(self)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched is not self._watched_window or not _alive(watched):
             return False
-        if event.type() == QEvent.WindowStateChange:
+        if event.type() == QEvent.Type.WindowStateChange:
             try:
-                minimized = bool(watched.windowState() & Qt.WindowMinimized)
+                minimized = bool(watched.windowState() & Qt.WindowState.WindowMinimized)
             except Exception:
                 minimized = False
             if minimized:
@@ -324,9 +306,7 @@ class SaveReminderManager(QObject):
                 self._is_paused = False
         return False
 
-    # ------------------------------------------------------------------
     # Tick & Reminder Dispatch (Canvas Message Bar vs Fun Pop-up)
-    # ------------------------------------------------------------------
     def _on_tick(self) -> None:
         if not self._enabled or self._is_paused or self._modal_open:
             return
@@ -362,8 +342,8 @@ class SaveReminderManager(QObject):
             bar = self._iface.messageBar()
             if bar is not None and hasattr(bar, "popWidget"):
                 bar.popWidget(item)
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def _show_canvas_message(self) -> str:
         self._dismiss_active_banner()
@@ -382,7 +362,7 @@ class SaveReminderManager(QObject):
             return "canvas_message"
 
         try:
-            level = Qgis.Warning if (Qgis is not None and hasattr(Qgis, "Warning")) else 1
+            level = Qgis.MessageLevel.Warning if (Qgis is not None and hasattr(Qgis, "Warning")) else 1
             widget = bar.createMessage("Intensive Mapping Assist: Save Reminder", msg_text)
             btn_save = QPushButton("Save Now", widget)
             btn_save.setObjectName("ImaBannerSaveNowButton")
@@ -466,14 +446,14 @@ class SaveReminderManager(QObject):
         if self._project_connected and _HAS_QGIS and QgsProject is not None:
             try:
                 QgsProject.instance().projectSaved.disconnect(self._on_project_saved)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
             self._project_connected = False
         if _alive(self._timer):
             self._timer.stop()
             try:
                 self._timer.timeout.disconnect(self._on_tick)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
             self._timer.deleteLater()
         self._timer = None

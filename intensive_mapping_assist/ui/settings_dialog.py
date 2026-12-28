@@ -6,70 +6,37 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-try:
-    from qgis.PyQt.QtCore import QSize, Qt
-    from qgis.PyQt.QtGui import QColor, QIcon, QKeySequence, QPixmap
-    from qgis.PyQt.QtWidgets import (
-        QButtonGroup,
-        QCheckBox,
-        QColorDialog,
-        QComboBox,
-        QDialog,
-        QDialogButtonBox,
-        QDoubleSpinBox,
-        QFileDialog,
-        QFormLayout,
-        QFrame,
-        QGridLayout,
-        QGroupBox,
-        QHBoxLayout,
-        QKeySequenceEdit,
-        QLabel,
-        QLineEdit,
-        QListWidget,
-        QListWidgetItem,
-        QMessageBox,
-        QPushButton,
-        QScrollArea,
-        QSlider,
-        QSpinBox,
-        QStackedWidget,
-        QToolButton,
-        QVBoxLayout,
-        QWidget,
-    )
-except ImportError:  # pragma: no cover
-    from PyQt5.QtCore import QSize, Qt  # type: ignore[no-redef]
-    from PyQt5.QtGui import QColor, QIcon, QKeySequence, QPixmap  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import (  # type: ignore[no-redef]
-        QButtonGroup,
-        QCheckBox,
-        QColorDialog,
-        QComboBox,
-        QDialog,
-        QDialogButtonBox,
-        QDoubleSpinBox,
-        QFileDialog,
-        QFormLayout,
-        QFrame,
-        QGridLayout,
-        QGroupBox,
-        QHBoxLayout,
-        QKeySequenceEdit,
-        QLabel,
-        QLineEdit,
-        QListWidget,
-        QListWidgetItem,
-        QMessageBox,
-        QPushButton,
-        QScrollArea,
-        QSlider,
-        QSpinBox,
-        QStackedWidget,
-        QToolButton,
-        QVBoxLayout,
-        QWidget,
-    )
+from qgis.PyQt.QtCore import QSize, Qt
+from qgis.PyQt.QtGui import QColor, QIcon, QKeySequence, QPixmap
+from qgis.PyQt.QtWidgets import (
+    QButtonGroup,
+    QCheckBox,
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QKeySequenceEdit,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMessageBox,
+    QPushButton,
+    QScrollArea,
+    QSlider,
+    QSpinBox,
+    QStackedWidget,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..core.break_timer import AVATAR_CATALOG
 from ..core.crosshair_overlay import CROSSHAIR_COLOR_PRESETS
@@ -130,9 +97,7 @@ class UnifiedSettingsDialog(QDialog):
         self._load_settings(self._settings_manager.settings)
         self._update_hotkey_warnings()
 
-    # ------------------------------------------------------------------
     # UI Construction
-    # ------------------------------------------------------------------
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 10, 10, 10)
@@ -183,7 +148,7 @@ class UnifiedSettingsDialog(QDialog):
         footer.addStretch(1)
 
         self.button_box = QDialogButtonBox(
-            QDialogButtonBox.Save | QDialogButtonBox.Cancel, Qt.Horizontal, self
+            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel, Qt.Orientation.Horizontal, self
         )
         self.button_box.accepted.connect(self._on_save_accepted)
         self.button_box.rejected.connect(self.reject)
@@ -194,7 +159,7 @@ class UnifiedSettingsDialog(QDialog):
     def _wrap_page(widget: QWidget) -> QScrollArea:
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(widget)
         return scroll
 
@@ -270,7 +235,7 @@ class UnifiedSettingsDialog(QDialog):
         self.xh_color_pick_btn.clicked.connect(self._on_pick_xh_color)
         self.xh_color_swatch = QLabel("   ", grp_xh)
         self.xh_color_swatch.setFixedSize(26, 20)
-        self.xh_color_swatch.setFrameShape(QFrame.Box)
+        self.xh_color_swatch.setFrameShape(QFrame.Shape.Box)
         color_row.addWidget(self.xh_color_combo, 1)
         color_row.addWidget(self.xh_color_pick_btn)
         color_row.addWidget(self.xh_color_swatch)
@@ -366,13 +331,13 @@ class UnifiedSettingsDialog(QDialog):
         self.sb_color_btn.clicked.connect(self._on_pick_sb_color)
         self.sb_color_swatch = QLabel("   ", grp)
         self.sb_color_swatch.setFixedSize(32, 20)
-        self.sb_color_swatch.setFrameShape(QFrame.Box)
+        self.sb_color_swatch.setFrameShape(QFrame.Shape.Box)
         sb_color_row.addWidget(self.sb_color_swatch)
         sb_color_row.addWidget(self.sb_color_btn)
         sb_color_row.addStretch(1)
 
         op_row = QHBoxLayout()
-        self.sb_opacity_slider = QSlider(Qt.Horizontal, grp)
+        self.sb_opacity_slider = QSlider(Qt.Orientation.Horizontal, grp)
         self.sb_opacity_slider.setRange(30, 100)
         self.sb_opacity_label = QLabel("92%", grp)
         self.sb_opacity_slider.valueChanged.connect(
@@ -407,7 +372,7 @@ class UnifiedSettingsDialog(QDialog):
         layout = QVBoxLayout(page)
         layout.setSpacing(10)
 
-        # ---- Ergonomic Break Timer ----
+        # Ergonomic Break Timer
         grp_brk = QGroupBox("Ergonomic Eye-Rest Break Timer", page)
         b_form = QFormLayout(grp_brk)
         self.brk_interval_spin = QSpinBox(grp_brk)
@@ -429,7 +394,7 @@ class UnifiedSettingsDialog(QDialog):
         b_form.addRow("", btn_test_brk)
         layout.addWidget(grp_brk)
 
-        # ---- Visual Avatar Gallery ----
+        # Visual Avatar Gallery
         grp_av = QGroupBox("Reminder Avatars (8 Original GPL-Safe SVGs + Custom Image)", page)
         av_layout = QVBoxLayout(grp_av)
 
@@ -457,7 +422,7 @@ class UnifiedSettingsDialog(QDialog):
             btn.setCheckable(True)
             btn.setProperty("avatar_key", spec.key)
             btn.setText(spec.display_name)
-            btn.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
             btn.setFixedSize(118, 92)
             if spec.svg_path.is_file():
                 btn.setIcon(QIcon(str(spec.svg_path)))
@@ -484,7 +449,7 @@ class UnifiedSettingsDialog(QDialog):
         av_layout.addLayout(custom_row)
         layout.addWidget(grp_av)
 
-        # ---- Smart Project Save Reminder ----
+        # Smart Project Save Reminder
         grp_save = QGroupBox("Smart Project Save Reminder", page)
         sv_form = QFormLayout(grp_save)
         self.chk_save_enabled = QCheckBox("Enable Project Save Reminder", grp_save)
@@ -586,9 +551,7 @@ class UnifiedSettingsDialog(QDialog):
         layout.addStretch(1)
         return self._wrap_page(page)
 
-    # ------------------------------------------------------------------
     # Load & Collect
-    # ------------------------------------------------------------------
     def _set_swatch(self, lbl: QLabel, hex_color: str) -> None:
         c = QColor(hex_color)
         if not c.isValid():
@@ -601,7 +564,7 @@ class UnifiedSettingsDialog(QDialog):
         self.scale_presets_list.clear()
         for val in normalize_scale_presets(presets):
             item = QListWidgetItem(f"1:{val:,}")
-            item.setData(Qt.UserRole, int(val))
+            item.setData(Qt.ItemDataRole.UserRole, int(val))
             self.scale_presets_list.addItem(item)
 
     def _load_settings(self, cfg: PluginSettings) -> None:
@@ -677,13 +640,13 @@ class UnifiedSettingsDialog(QDialog):
         for i in range(self.scale_presets_list.count()):
             item = self.scale_presets_list.item(i)
             if item is not None:
-                presets.append(int(item.data(Qt.UserRole)))
+                presets.append(int(item.data(Qt.ItemDataRole.UserRole)))
         xh_color_sel = self.xh_color_combo.currentText()
         xh_color = self._crosshair_custom_hex if xh_color_sel == "Custom" else xh_color_sel
 
         hotkeys: Dict[str, str] = {}
         for action_id, _lbl, _def, _desc in HOTKEY_ACTION_SPECS:
-            raw = self.hotkey_edits[action_id].keySequence().toString(QKeySequence.PortableText)
+            raw = self.hotkey_edits[action_id].keySequence().toString(QKeySequence.SequenceFormat.PortableText)
             hotkeys[action_id] = normalize_shortcut(raw)
 
         return PluginSettings(
@@ -730,9 +693,7 @@ class UnifiedSettingsDialog(QDialog):
             hotkeys=hotkeys,
         )
 
-    # ------------------------------------------------------------------
     # Slots & Conflict Checks
-    # ------------------------------------------------------------------
     def _on_add_scale_preset(self) -> None:
         raw = self.new_preset_input.text().replace("1:", "").replace(",", "").replace(" ", "").strip()
         try:
@@ -741,7 +702,7 @@ class UnifiedSettingsDialog(QDialog):
             return
         if not (10 <= val <= 100_000_000):
             return
-        current = [int(self.scale_presets_list.item(i).data(Qt.UserRole)) for i in range(self.scale_presets_list.count())]
+        current = [int(self.scale_presets_list.item(i).data(Qt.ItemDataRole.UserRole)) for i in range(self.scale_presets_list.count())]
         if val not in current:
             current.append(val)
         self._populate_scale_presets(current)
@@ -835,7 +796,7 @@ class UnifiedSettingsDialog(QDialog):
 
     def _current_hotkeys(self) -> Dict[str, str]:
         return {
-            aid: normalize_shortcut(edit.keySequence().toString(QKeySequence.PortableText))
+            aid: normalize_shortcut(edit.keySequence().toString(QKeySequence.SequenceFormat.PortableText))
             for aid, edit in self.hotkey_edits.items()
         }
 
@@ -886,10 +847,10 @@ class UnifiedSettingsDialog(QDialog):
                 self,
                 "Duplicate Hotkey Conflict",
                 f"These shortcuts are assigned more than once:\n\n{details}\n\nSave anyway?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
-            if reply != QMessageBox.Yes:
+            if reply != QMessageBox.StandardButton.Yes:
                 return
         self._settings_manager.save(self.collect_settings())
         self.accept()

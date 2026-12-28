@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 
-def classFactory(iface: Any) -> Any:  # noqa: N802
+def classFactory(iface: Any) -> Any:
     """Load IntensiveMappingAssistPlugin class from file main.py."""
     from .main import IntensiveMappingAssistPlugin
 

@@ -118,11 +118,22 @@ class TestSettingsHotkeysAndAudit(unittest.TestCase):
         iface.mw.deleteLater()
 
     def test_metadata_and_clean_wording(self) -> None:
+        import ast
+
         plugin_dir = Path(__file__).resolve().parents[1] / "intensive_mapping_assist"
         self.assertTrue((plugin_dir / "LICENSE").is_file())
         self.assertTrue((plugin_dir / "metadata.txt").is_file())
 
         banned_term = re.compile(r"\b" + "h" + "ud" + r"\b", re.IGNORECASE)
+        unscoped_re = re.compile(
+            r"\bQt\.(AlignCenter|AlignTop|AlignLeft|KeepAspectRatio|SmoothTransformation|"
+            r"Horizontal|Vertical|ToolButtonTextUnderIcon|ToolButtonTextBesideIcon|"
+            r"ToolButtonIconOnly|UserRole|ScrollBarAlwaysOff|LeftDockWidgetArea|"
+            r"RightDockWidgetArea|TopDockWidgetArea|BottomDockWidgetArea|WindowMinimized|"
+            r"WA_TransparentForMouseEvents|WA_NoSystemBackground|NoFocus|BlankCursor|"
+            r"DashLine|SolidLine|RoundCap|NoBrush|transparent|LeftButton|MiddleButton|"
+            r"ShiftModifier|ControlModifier|AltModifier|MetaModifier|Key_[A-Za-z0-9_]+)\b"
+        )
         issues = []
         for p in sorted(plugin_dir.rglob("*")):
             if not p.is_file() or "__pycache__" in p.parts:
@@ -133,7 +144,22 @@ class TestSettingsHotkeysAndAudit(unittest.TestCase):
                     issues.append(f"{p.name}: contains retired abbreviation")
                 if "\u2014" in content:
                     issues.append(f"{p.name}: contains em dash")
-        self.assertEqual(issues, [], f"Wording issues found: {issues}")
+            if p.suffix.lower() == ".py":
+                src = p.read_text(encoding="utf-8")
+                if "PyQt5" in src:
+                    issues.append(f"{p.name}: contains direct PyQt5 import")
+                if ".exec_(" in src:
+                    issues.append(f"{p.name}: contains deprecated .exec_() call")
+                if unscoped_re.search(src):
+                    issues.append(f"{p.name}: contains unscoped Qt5 enum")
+                tree = ast.parse(src, filename=str(p))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ExceptHandler) and len(node.body) == 1:
+                        if isinstance(node.body[0], (ast.Pass, ast.Continue)):
+                            issues.append(f"{p.name}:{node.lineno}: bare except pass/continue")
+                    if isinstance(node, ast.Import) and any(a.name == "random" for a in node.names):
+                        issues.append(f"{p.name}:{node.lineno}: uses random module")
+        self.assertEqual(issues, [], f"Audit issues found: {issues}")
 
 
 if __name__ == "__main__":

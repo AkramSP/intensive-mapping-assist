@@ -6,72 +6,38 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
-    from qgis.PyQt.QtGui import QGuiApplication, QKeySequence
-    from qgis.PyQt.QtWidgets import (
-        QAbstractItemView,
-        QAbstractSpinBox,
-        QApplication,
-        QCheckBox,
-        QComboBox,
-        QDockWidget,
-        QDoubleSpinBox,
-        QFrame,
-        QGridLayout,
-        QGroupBox,
-        QHBoxLayout,
-        QKeySequenceEdit,
-        QLabel,
-        QLineEdit,
-        QListWidget,
-        QListWidgetItem,
-        QMainWindow,
-        QPlainTextEdit,
-        QPushButton,
-        QScrollArea,
-        QSizePolicy,
-        QSpinBox,
-        QTabWidget,
-        QTextEdit,
-        QToolButton,
-        QVBoxLayout,
-        QWidget,
-    )
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtGui import QGuiApplication, QKeySequence  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import (  # type: ignore[no-redef]
-        QAbstractItemView,
-        QAbstractSpinBox,
-        QApplication,
-        QCheckBox,
-        QComboBox,
-        QDockWidget,
-        QDoubleSpinBox,
-        QFrame,
-        QGridLayout,
-        QGroupBox,
-        QHBoxLayout,
-        QKeySequenceEdit,
-        QLabel,
-        QLineEdit,
-        QListWidget,
-        QListWidgetItem,
-        QMainWindow,
-        QPlainTextEdit,
-        QPushButton,
-        QScrollArea,
-        QSizePolicy,
-        QSpinBox,
-        QTabWidget,
-        QTextEdit,
-        QToolButton,
-        QVBoxLayout,
-        QWidget,
-    )
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, QSize, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtGui import QGuiApplication, QKeySequence
+from qgis.PyQt.QtWidgets import (
+    QAbstractItemView,
+    QAbstractSpinBox,
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QDockWidget,
+    QDoubleSpinBox,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QKeySequenceEdit,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+    QPlainTextEdit,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QSpinBox,
+    QTabWidget,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..core.break_timer import AVATAR_CATALOG, BreakTimerManager, format_mmss
 from ..core.crosshair_overlay import CROSSHAIR_COLOR_PRESETS, CrosshairOverlayManager
@@ -107,13 +73,13 @@ _PILL_SINGLE_QSS = (
 )
 _MODIFIER_KEYS = frozenset(
     {
-        int(Qt.Key_unknown),
+        int(Qt.Key.Key_unknown),
         0,
-        int(Qt.Key_Control),
-        int(Qt.Key_Shift),
-        int(Qt.Key_Alt),
-        int(Qt.Key_Meta),
-        int(Qt.Key_AltGr),
+        int(Qt.Key.Key_Control),
+        int(Qt.Key.Key_Shift),
+        int(Qt.Key.Key_Alt),
+        int(Qt.Key.Key_Meta),
+        int(Qt.Key.Key_AltGr),
     }
 )
 
@@ -152,9 +118,9 @@ class _ShrinkableContainer(QWidget):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setMinimumSize(0, 0)
-        self.setSizePolicy(QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored))
+        self.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored))
 
-    def minimumSizeHint(self) -> QSize:  # noqa: N802
+    def minimumSizeHint(self) -> QSize:
         return QSize(DOCK_MIN_SIZE_HINT)
 
 
@@ -195,23 +161,23 @@ class GlobalHotkeyEventFilter(QObject):
         if key in _MODIFIER_KEYS:
             return False
         mods = int(event.modifiers()) & int(
-            Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier
+            Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
         )
-        if QKeySequence(key | mods).matches(target) == QKeySequence.ExactMatch:
+        if QKeySequence(key | mods).matches(target) == QKeySequence.SequenceMatch.ExactMatch:
             return True
         if (
-            mods == int(Qt.ShiftModifier)
-            and not (int(Qt.Key_A) <= key <= int(Qt.Key_Z))
-            and not (int(Qt.Key_0) <= key <= int(Qt.Key_9))
-            and not (int(Qt.Key_F1) <= key <= int(Qt.Key_F35))
+            mods == int(Qt.KeyboardModifier.ShiftModifier)
+            and not (int(Qt.Key.Key_A) <= key <= int(Qt.Key.Key_Z))
+            and not (int(Qt.Key.Key_0) <= key <= int(Qt.Key.Key_9))
+            and not (int(Qt.Key.Key_F1) <= key <= int(Qt.Key.Key_F35))
         ):
-            if QKeySequence(key).matches(target) == QKeySequence.ExactMatch:
+            if QKeySequence(key).matches(target) == QKeySequence.SequenceMatch.ExactMatch:
                 return True
         return False
 
-    def eventFilter(self, _watched: QObject, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, _watched: QObject, event: QEvent) -> bool:
         etype = event.type()
-        if etype not in (QEvent.ShortcutOverride, QEvent.KeyPress):
+        if etype not in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress):
             return False
         if hasattr(event, "isAutoRepeat") and event.isAutoRepeat():
             return False
@@ -225,7 +191,7 @@ class GlobalHotkeyEventFilter(QObject):
         if not matched_id:
             return False
         event.accept()
-        if etype == QEvent.KeyPress:
+        if etype == QEvent.Type.KeyPress:
             self._dispatcher(matched_id)
         return True
 
@@ -248,13 +214,13 @@ class IntensiveMappingAssistDock(QDockWidget):
         super().__init__("Intensive Mapping Assist", parent)
         self.setObjectName("IntensiveMappingAssistDock")
         self.setAllowedAreas(
-            Qt.LeftDockWidgetArea
-            | Qt.RightDockWidgetArea
-            | Qt.TopDockWidgetArea
-            | Qt.BottomDockWidgetArea
+            Qt.DockWidgetArea.LeftDockWidgetArea
+            | Qt.DockWidgetArea.RightDockWidgetArea
+            | Qt.DockWidgetArea.TopDockWidgetArea
+            | Qt.DockWidgetArea.BottomDockWidgetArea
         )
         self.setMinimumSize(0, 0)
-        self.setSizePolicy(QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored))
+        self.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored))
 
         self._settings_mgr = settings_manager
         self._viewport = viewport_manager
@@ -281,21 +247,19 @@ class IntensiveMappingAssistDock(QDockWidget):
         self._refresh_history_ui(self._history_store.load())
         self.install_hotkey_filters()
 
-    def minimumSizeHint(self) -> QSize:  # noqa: N802
+    def minimumSizeHint(self) -> QSize:
         return QSize(DOCK_MIN_SIZE_HINT)
 
-    # ------------------------------------------------------------------
     # UI Construction
-    # ------------------------------------------------------------------
     def _build_ui(self) -> None:
         container = _ShrinkableContainer(self)
         root = QVBoxLayout(container)
         root.setContentsMargins(6, 6, 6, 6)
         root.setSpacing(6)
 
-        # ---- Top Persistent Strip: Views + Refresh + 50/50 + Hide Headers + Settings ----
+        # Top Persistent Strip: Views + Refresh + 50/50 + Hide Headers + Settings
         top_frame = QFrame(container)
-        top_frame.setFrameShape(QFrame.StyledPanel)
+        top_frame.setFrameShape(QFrame.Shape.StyledPanel)
         top_v = QVBoxLayout(top_frame)
         top_v.setContentsMargins(6, 5, 6, 5)
         top_v.setSpacing(5)
@@ -356,7 +320,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         self.scale_combo = QComboBox(top_frame)
         self.scale_combo.setObjectName("ScalePresetCombo")
         self.scale_combo.setEditable(True)
-        self.scale_combo.setInsertPolicy(QComboBox.NoInsert)
+        self.scale_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.scale_combo.setToolTip(
             format_tooltip("Scale Target", "Choose a preset scale or type any custom denominator (e.g. 12500).")
         )
@@ -391,15 +355,15 @@ class IntensiveMappingAssistDock(QDockWidget):
 
         root.addWidget(top_frame)
 
-        # ---- Tabs: Mapping Tools & Timers ----
+        # Tabs: Mapping Tools & Timers
         self.tabs = QTabWidget(container)
         self.tabs.setMinimumSize(0, 0)
-        self.tabs.setSizePolicy(QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored))
+        self.tabs.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored))
         self.tabs.addTab(self._wrap_scroll(self._build_mapping_tools_tab()), "Mapping Tools")
         self.tabs.addTab(self._wrap_scroll(self._build_pace_tab()), "Timers && Save")
         root.addWidget(self.tabs, 1)
 
-        # ---- Compact Footer ----
+        # Compact Footer
         footer = QHBoxLayout()
         footer.setContentsMargins(0, 0, 0, 0)
         footer.setSpacing(4)
@@ -415,9 +379,9 @@ class IntensiveMappingAssistDock(QDockWidget):
     def _wrap_scroll(widget: QWidget) -> QScrollArea:
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setMinimumSize(0, 0)
-        scroll.setSizePolicy(QSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored))
+        scroll.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored))
         scroll.setWidget(widget)
         return scroll
 
@@ -427,7 +391,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(6)
 
-        # ---- Crosshair & Coordinates ----
+        # Crosshair & Coordinates
         grp_xh = QGroupBox("Crosshair && Coordinates", page)
         xh_v = QVBoxLayout(grp_xh)
         xh_v.setContentsMargins(6, 6, 6, 6)
@@ -540,8 +504,8 @@ class IntensiveMappingAssistDock(QDockWidget):
 
         self.history_list = QListWidget(grp_xh)
         self.history_list.setObjectName("CoordHistoryList")
-        self.history_list.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.history_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.history_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.history_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history_list.setMaximumHeight(92)
         self.history_list.setStyleSheet(
             "QListWidget { font-family: Consolas, monospace; font-size: 10.5px; }"
@@ -571,7 +535,7 @@ class IntensiveMappingAssistDock(QDockWidget):
 
         layout.addWidget(grp_xh)
 
-        # ---- Adjustable Live Tick-Mark Scale Bar ----
+        # Adjustable Live Tick-Mark Scale Bar
         grp_sb = QGroupBox("Live Tick-Mark Scale Bar", page)
         sb_grid = QGridLayout(grp_sb)
         sb_grid.setContentsMargins(6, 6, 6, 6)
@@ -619,7 +583,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(6)
 
-        # ---- Ergonomic Break Timer ----
+        # Ergonomic Break Timer
         grp_brk = QGroupBox("Ergonomic Break Timer", page)
         bv = QVBoxLayout(grp_brk)
         bv.setContentsMargins(6, 6, 6, 6)
@@ -684,7 +648,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         bv.addLayout(btns)
         layout.addWidget(grp_brk)
 
-        # ---- Smart Project Save Reminder ----
+        # Smart Project Save Reminder
         grp_save = QGroupBox("Project Save Reminder", page)
         sv = QVBoxLayout(grp_save)
         sv.setContentsMargins(6, 6, 6, 6)
@@ -739,9 +703,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         layout.addStretch(1)
         return page
 
-    # ------------------------------------------------------------------
     # Signal Wiring & Settings Sync
-    # ------------------------------------------------------------------
     def _connect_signals(self) -> None:
         self._settings_mgr.settings_changed.connect(self._on_external_settings_changed)
         self._viewport.split_lock_changed.connect(self._sync_split_btn)
@@ -848,9 +810,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         mutator(cfg)
         self._settings_mgr.save(cfg, emit=False)
 
-    # ------------------------------------------------------------------
     # Hotkey Filter Management & Dispatch
-    # ------------------------------------------------------------------
     def _resolve_main_window(self) -> Optional[QMainWindow]:
         mw = self._viewport.get_main_window()
         if _alive(mw):
@@ -881,8 +841,8 @@ class IntensiveMappingAssistDock(QDockWidget):
             try:
                 t.installEventFilter(self._hotkey_filter)
                 self._filter_targets.append(t)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def _remove_hotkey_filters(self) -> None:
         filt = self._hotkey_filter
@@ -890,14 +850,14 @@ class IntensiveMappingAssistDock(QDockWidget):
             if _alive(t) and _alive(filt):
                 try:
                     t.removeEventFilter(filt)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._filter_targets.clear()
         if _alive(filt):
             try:
                 filt.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._hotkey_filter = None
 
     def dispatch_hotkey_action(self, action_id: str) -> None:
@@ -932,9 +892,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         elif action_id == "nudge_right":
             self._crosshair.nudge_right()
 
-    # ------------------------------------------------------------------
     # Public Helpers & Slots
-    # ------------------------------------------------------------------
     def update_canvas_count(self, count: int) -> None:
         if not _alive(self.views_badge):
             return
@@ -966,7 +924,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         )
         self._settings_dialog_open = True
         try:
-            if dlg.exec_():
+            if dlg.exec():
                 self.set_status("Settings saved.")
             else:
                 # Restore active timer settings if user previewed & canceled
@@ -1079,7 +1037,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         self.history_list.clear()
         for entry in items:
             item = QListWidgetItem(entry)
-            item.setData(Qt.UserRole, entry)
+            item.setData(Qt.ItemDataRole.UserRole, entry)
             item.setToolTip(f"Click to copy {entry}")
             self.history_list.addItem(item)
 
@@ -1114,7 +1072,7 @@ class IntensiveMappingAssistDock(QDockWidget):
         self._copy_and_record(txt, record=True)
 
     def _on_history_item_clicked(self, item: QListWidgetItem) -> None:
-        coord = str(item.data(Qt.UserRole) or "").strip()
+        coord = str(item.data(Qt.ItemDataRole.UserRole) or "").strip()
         if coord:
             self._copy_and_record(coord, record=False)
 
@@ -1201,9 +1159,7 @@ class IntensiveMappingAssistDock(QDockWidget):
                 self.save_state_lbl.setText("Saved")
                 self.save_state_lbl.setStyleSheet("color: #15803d; font-weight: 700; font-size: 11px;")
 
-    # ------------------------------------------------------------------
     # Teardown
-    # ------------------------------------------------------------------
     def teardown(self) -> None:
         if self._teardown_done:
             return

@@ -3,10 +3,14 @@
 
 from __future__ import annotations
 
+import logging
+
 from enum import Enum
 import math
 import re
 from typing import Dict, Optional, Tuple
+
+LOGGER = logging.getLogger(__name__)
 
 try:
     from qgis.core import (
@@ -15,7 +19,7 @@ try:
         QgsPointXY,
         QgsProject,
     )
-except ImportError:  # pragma: no cover
+except ImportError:
     raise
 
 
@@ -45,9 +49,7 @@ class CoordinateFormat(str, Enum):
         return cls.MGRS
 
 
-# ---------------------------------------------------------------------------
 # Cached CRS & Transform Helpers
-# ---------------------------------------------------------------------------
 _WGS84_CRS_CACHE: Optional[QgsCoordinateReferenceSystem] = None
 _UTM_CRS_CACHE: Dict[int, QgsCoordinateReferenceSystem] = {}
 _TRANSFORM_CACHE: Dict[Tuple[str, str], QgsCoordinateTransform] = {}
@@ -120,9 +122,7 @@ def _lonlat_to_utm(lon: float, lat: float) -> Tuple[int, str, float, float]:
     return zone, hemisphere, float(pt.x()), float(pt.y())
 
 
-# ---------------------------------------------------------------------------
 # 1. MGRS (Pure Python)
-# ---------------------------------------------------------------------------
 _MGRS_LAT_BANDS: str = "CDEFGHJKLMNPQRSTUVWXX"
 _MGRS_COL_SETS: Tuple[str, str, str] = ("ABCDEFGH", "JKLMNPQR", "STUVWXYZ")
 _MGRS_ROW_SETS: Tuple[str, str] = ("ABCDEFGHJKLMNPQRSTUV", "FGHJKLMNPQRSTUVABCDE")
@@ -220,9 +220,7 @@ def point_to_mgrs(
     return utm_to_mgrs(zone, wgs.y(), easting, northing, precision=5)
 
 
-# ---------------------------------------------------------------------------
 # 2. Lat/Lon Decimal Degrees (DD)
-# ---------------------------------------------------------------------------
 def format_dd(lat: float, lon: float, precision: int = 6) -> str:
     """Format WGS84 latitude/longitude in decimal degrees."""
     prec = max(3, min(8, int(precision)))
@@ -272,9 +270,7 @@ def parse_dd(text: str) -> Tuple[float, float]:
     return lat, lon
 
 
-# ---------------------------------------------------------------------------
 # 3. Lat/Lon Degrees Minutes Seconds (DMS)
-# ---------------------------------------------------------------------------
 def _deg_to_dms_parts(value: float) -> Tuple[int, int, float]:
     abs_val = abs(float(value))
     deg = int(math.floor(abs_val))
@@ -357,9 +353,7 @@ def parse_dms(text: str) -> Tuple[float, float]:
     return lat, lon
 
 
-# ---------------------------------------------------------------------------
 # 4. UTM (Pure Python via PyQGIS CRS transform)
-# ---------------------------------------------------------------------------
 _UTM_RE = re.compile(
     r"^(\d{1,2})\s*([C-HJ-NP-XNS])\s+"
     r"(\d+(?:\.\d+)?)\s*E?[\s,]+(\d+(?:\.\d+)?)\s*N?$",
@@ -405,9 +399,7 @@ def point_to_utm(
     return format_utm(zone, hemi, easting, northing)
 
 
-# ---------------------------------------------------------------------------
 # 5. Plus Codes / Open Location Code (Pure Python, Apache-2.0 Spec Algorithm)
-# ---------------------------------------------------------------------------
 _OLC_ALPHABET: str = "23456789CFGHJMPQRVWX"
 _OLC_BASE: int = 20
 _OLC_SEP: str = "+"
@@ -521,9 +513,7 @@ def point_to_plus_code(
     return encode_plus_code(wgs.y(), wgs.x(), code_length=code_length)
 
 
-# ---------------------------------------------------------------------------
 # Unified Format / Smart Auto-Detect Parser API
-# ---------------------------------------------------------------------------
 def format_point(
     point: QgsPointXY,
     src_crs: Optional[QgsCoordinateReferenceSystem],
@@ -602,7 +592,8 @@ def parse_coordinate_to_point(
         try:
             pt = _try_parse_single(raw, fmt, target_crs)
             return pt, fmt
-        except ValueError:
+        except ValueError as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
             continue
 
     raise ValueError(

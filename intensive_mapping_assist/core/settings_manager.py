@@ -3,23 +3,19 @@
 
 from __future__ import annotations
 
+import logging
+
 from dataclasses import dataclass, field
 import json
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
-try:
-    from qgis.PyQt.QtCore import QByteArray, QObject, Qt, pyqtSignal
-    from qgis.PyQt.QtGui import QKeySequence
-    from qgis.PyQt.QtWidgets import QDockWidget, QMainWindow
-except ImportError:  # pragma: no cover
-    from PyQt5.QtCore import QByteArray, QObject, Qt, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtGui import QKeySequence  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QDockWidget, QMainWindow  # type: ignore[no-redef]
+LOGGER = logging.getLogger(__name__)
 
-try:
-    from qgis.core import QgsSettings
-except ImportError:  # pragma: no cover
-    from qgis.PyQt.QtCore import QSettings as QgsSettings  # type: ignore[no-redef]
+from qgis.PyQt.QtCore import QByteArray, QObject, Qt, pyqtSignal
+from qgis.PyQt.QtGui import QKeySequence
+from qgis.PyQt.QtWidgets import QDockWidget, QMainWindow
+
+from qgis.core import QgsSettings
 
 
 SETTINGS_PREFIX: str = "intensive_mapping_assist"
@@ -152,7 +148,7 @@ def normalize_shortcut(raw: Any) -> str:
     seq = QKeySequence(text)
     if seq.isEmpty():
         return text
-    return seq.toString(QKeySequence.PortableText).strip()
+    return seq.toString(QKeySequence.SequenceFormat.PortableText).strip()
 
 
 def canonical_shortcut_key(shortcut: str) -> str:
@@ -186,7 +182,8 @@ def normalize_scale_presets(raw: Any) -> List[int]:
         for item in raw:
             try:
                 num = int(round(float(str(item).replace("1:", "").replace(",", "").strip())))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
                 continue
             if 10 <= num <= 100_000_000 and num not in seen:
                 seen.add(num)
@@ -478,8 +475,8 @@ class SettingsManager(QObject):
                 if isinstance(parsed, dict):
                     self._settings = PluginSettings.from_dict(parsed)
                     return self._settings
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._settings = PluginSettings()
         return self._settings
 
@@ -498,9 +495,7 @@ class SettingsManager(QObject):
         """Reset all plugin settings back to safe defaults."""
         return self.save(PluginSettings(), emit=emit)
 
-    # ------------------------------------------------------------------
     # Dock Position & Geometry Persistence
-    # ------------------------------------------------------------------
     def save_dock_state(
         self,
         dock: Optional[QDockWidget],
@@ -511,14 +506,14 @@ class SettingsManager(QObject):
             return
         qs = QgsSettings()
         try:
-            area = Qt.LeftDockWidgetArea
+            area = Qt.DockWidgetArea.LeftDockWidgetArea
             if main_window is not None and hasattr(main_window, "dockWidgetArea"):
                 detected = main_window.dockWidgetArea(dock)
                 if detected in (
-                    Qt.LeftDockWidgetArea,
-                    Qt.RightDockWidgetArea,
-                    Qt.TopDockWidgetArea,
-                    Qt.BottomDockWidgetArea,
+                    Qt.DockWidgetArea.LeftDockWidgetArea,
+                    Qt.DockWidgetArea.RightDockWidgetArea,
+                    Qt.DockWidgetArea.TopDockWidgetArea,
+                    Qt.DockWidgetArea.BottomDockWidgetArea,
                 ):
                     area = detected
             geom_bytes = bytes(dock.saveGeometry().toBase64()).decode("ascii")
@@ -529,10 +524,10 @@ class SettingsManager(QObject):
             qs.setValue(self._key("dock/height"), int(dock.height()))
             qs.setValue(self._key("dock/geometry_b64"), geom_bytes)
             qs.sync()
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
 
-    def load_dock_area(self, default_area: int = int(Qt.LeftDockWidgetArea)) -> int:
+    def load_dock_area(self, default_area: int = int(Qt.DockWidgetArea.LeftDockWidgetArea)) -> int:
         """Return saved dock area enum value."""
         qs = QgsSettings()
         raw = qs.value(self._key("dock/area"), default_area)
@@ -541,10 +536,10 @@ class SettingsManager(QObject):
         except (TypeError, ValueError):
             val = default_area
         if val in (
-            int(Qt.LeftDockWidgetArea),
-            int(Qt.RightDockWidgetArea),
-            int(Qt.TopDockWidgetArea),
-            int(Qt.BottomDockWidgetArea),
+            int(Qt.DockWidgetArea.LeftDockWidgetArea),
+            int(Qt.DockWidgetArea.RightDockWidgetArea),
+            int(Qt.DockWidgetArea.TopDockWidgetArea),
+            int(Qt.DockWidgetArea.BottomDockWidgetArea),
         ):
             return val
         return default_area
@@ -576,13 +571,13 @@ class SettingsManager(QObject):
                 dock.restoreGeometry(QByteArray.fromBase64(geom_b64.encode("ascii")))
             elif not floating and main_window is not None and hasattr(main_window, "resizeDocks"):
                 area = self.load_dock_area()
-                if area in (int(Qt.LeftDockWidgetArea), int(Qt.RightDockWidgetArea)):
-                    main_window.resizeDocks([dock], [width], Qt.Horizontal)
+                if area in (int(Qt.DockWidgetArea.LeftDockWidgetArea), int(Qt.DockWidgetArea.RightDockWidgetArea)):
+                    main_window.resizeDocks([dock], [width], Qt.Orientation.Horizontal)
                 else:
-                    main_window.resizeDocks([dock], [height], Qt.Vertical)
+                    main_window.resizeDocks([dock], [height], Qt.Orientation.Vertical)
             dock.setVisible(visible)
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
 
 
 class CoordinateHistoryStore:

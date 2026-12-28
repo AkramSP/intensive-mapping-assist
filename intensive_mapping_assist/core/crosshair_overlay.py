@@ -3,20 +3,16 @@
 
 from __future__ import annotations
 
+import logging
+
 from enum import Enum
 import math
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, QPointF, QRect, QRectF, Qt, QTimer, pyqtSignal
-    from qgis.PyQt.QtGui import QColor, QCursor, QPainter, QPaintEvent, QPen, QRegion
-    from qgis.PyQt.QtWidgets import QWidget
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, QPointF, QRect, QRectF, Qt, QTimer, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtGui import QColor, QCursor, QPainter, QPaintEvent, QPen, QRegion  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QWidget  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, QPointF, QRect, QRectF, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtGui import QColor, QCursor, QPainter, QPaintEvent, QPen, QRegion
+from qgis.PyQt.QtWidgets import QWidget
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsPointXY
 from qgis.gui import QgsMapCanvas
@@ -29,6 +25,8 @@ from .coordinate_formats import (
     parse_coordinate_to_point,
     transform_point,
 )
+
+LOGGER = logging.getLogger(__name__)
 
 CENTER_GAP_RADIUS_PX: float = 6.0
 
@@ -99,9 +97,9 @@ class CrosshairViewportOverlay(QWidget):
         self._last_drawn_pt: Optional[QPointF] = None
         self._last_drawn_half_box: float = 0.0
 
-        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-        self.setAttribute(Qt.WA_NoSystemBackground, True)
-        self.setFocusPolicy(Qt.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.sync_geometry_to_viewport(raise_overlay=True)
         self.show()
 
@@ -282,7 +280,7 @@ class CrosshairViewportOverlay(QWidget):
         self._box_meters = max(1.0, min(10000.0, float(meters)))
         self._request_reticle_repaint(full=True)
 
-    def boundingRect(self) -> QRectF:  # noqa: N802
+    def boundingRect(self) -> QRectF:
         if not _alive(self._canvas):
             return QRectF(0.0, 0.0, 1.0, 1.0)
         vp = self._canvas.viewport()
@@ -305,7 +303,7 @@ class CrosshairViewportOverlay(QWidget):
             cy += float(self._drag_offset_px.y())
         return QPointF(cx, cy)
 
-    def paintEvent(self, event: QPaintEvent) -> None:  # type: ignore[override]
+    def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         self.paint(painter)
         painter.end()
@@ -336,7 +334,7 @@ class CrosshairViewportOverlay(QWidget):
         pen = QPen(self._color)
         pen.setWidth(self._line_width)
         pen.setCosmetic(True)
-        pen.setStyle(Qt.DashLine if self._style == CrosshairStyle.DASHED else Qt.SolidLine)
+        pen.setStyle(Qt.PenStyle.DashLine if self._style == CrosshairStyle.DASHED else Qt.PenStyle.SolidLine)
         painter.setPen(pen)
 
         if self._style in (CrosshairStyle.CLASSIC_SOLID, CrosshairStyle.DASHED):
@@ -395,20 +393,20 @@ class _CanvasCursorFilter(QObject):
         ):
             self._clear_blank_cursor_if_present()
             return
-        if self._canvas.cursor().shape() != Qt.BlankCursor:
-            self._canvas.setCursor(Qt.BlankCursor)
+        if self._canvas.cursor().shape() != Qt.CursorShape.BlankCursor:
+            self._canvas.setCursor(Qt.CursorShape.BlankCursor)
         vp = self._canvas.viewport()
-        if vp is not None and vp.cursor().shape() != Qt.BlankCursor:
-            vp.setCursor(Qt.BlankCursor)
+        if vp is not None and vp.cursor().shape() != Qt.CursorShape.BlankCursor:
+            vp.setCursor(Qt.CursorShape.BlankCursor)
         self._blank_cursor_applied = True
 
     def _clear_blank_cursor_if_present(self) -> None:
         if not _alive(self._canvas):
             return
-        if self._canvas.cursor().shape() == Qt.BlankCursor:
+        if self._canvas.cursor().shape() == Qt.CursorShape.BlankCursor:
             self._canvas.unsetCursor()
         vp = self._canvas.viewport()
-        if vp is not None and vp.cursor().shape() == Qt.BlankCursor:
+        if vp is not None and vp.cursor().shape() == Qt.CursorShape.BlankCursor:
             vp.unsetCursor()
         self._blank_cursor_applied = False
 
@@ -418,21 +416,21 @@ class _CanvasCursorFilter(QObject):
         if self._manager.should_preserve_cursor(self._canvas):
             self._clear_blank_cursor_if_present()
             return
-        if self._blank_cursor_applied or self._canvas.cursor().shape() == Qt.BlankCursor:
+        if self._blank_cursor_applied or self._canvas.cursor().shape() == Qt.CursorShape.BlankCursor:
             self._canvas.unsetCursor()
         vp = self._canvas.viewport()
         if vp is not None and (
-            self._blank_cursor_applied or vp.cursor().shape() == Qt.BlankCursor
+            self._blank_cursor_applied or vp.cursor().shape() == Qt.CursorShape.BlankCursor
         ):
             vp.unsetCursor()
         self._blank_cursor_applied = False
 
-    def eventFilter(self, obj: QObject, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         if not _alive(self._canvas):
             return False
         etype = event.type()
 
-        if etype == QEvent.Resize:
+        if etype == QEvent.Type.Resize:
             overlay = self._manager.get_overlay(self._canvas)
             if overlay is not None:
                 overlay.sync_geometry_to_viewport(raise_overlay=True)
@@ -440,41 +438,41 @@ class _CanvasCursorFilter(QObject):
 
         vp = self._canvas.viewport()
         if vp is not None and obj is not vp and etype in (
-            QEvent.MouseMove,
-            QEvent.MouseButtonPress,
-            QEvent.MouseButtonRelease,
+            QEvent.Type.MouseMove,
+            QEvent.Type.MouseButtonPress,
+            QEvent.Type.MouseButtonRelease,
         ):
             return False
 
         if not self._manager.enabled:
-            if etype in (QEvent.Enter, QEvent.Leave, QEvent.MouseMove):
+            if etype in (QEvent.Type.Enter, QEvent.Type.Leave, QEvent.Type.MouseMove):
                 self._restore_normal_cursor()
             return False
 
-        if etype == QEvent.Enter:
+        if etype == QEvent.Type.Enter:
             if not self._middle_panning:
                 self._apply_blank_cursor()
-        elif etype == QEvent.Leave:
+        elif etype == QEvent.Type.Leave:
             if not self._middle_panning:
                 self._restore_normal_cursor()
-        elif etype == QEvent.MouseButtonPress:
+        elif etype == QEvent.Type.MouseButtonPress:
             pos = event.pos()
             px = QPointF(float(pos.x()), float(pos.y()))
-            if event.button() == Qt.MiddleButton or bool(event.buttons() & Qt.MiddleButton):
+            if event.button() == Qt.MouseButton.MiddleButton or bool(event.buttons() & Qt.MouseButton.MiddleButton):
                 self._middle_panning = True
                 self._mouse_pressed = True
                 self._drag_start_px = px
                 self._did_drag = False
                 return False
             self._apply_blank_cursor()
-            if event.button() == Qt.LeftButton:
+            if event.button() == Qt.MouseButton.LeftButton:
                 self._mouse_pressed = True
                 self._drag_start_px = px
                 self._did_drag = False
-        elif etype == QEvent.MouseMove:
+        elif etype == QEvent.Type.MouseMove:
             pos = event.pos()
             px = QPointF(float(pos.x()), float(pos.y()))
-            is_middle = self._middle_panning or bool(event.buttons() & Qt.MiddleButton)
+            is_middle = self._middle_panning or bool(event.buttons() & Qt.MouseButton.MiddleButton)
             if is_middle:
                 self._middle_panning = True
                 if self._drag_start_px is None:
@@ -500,10 +498,10 @@ class _CanvasCursorFilter(QObject):
                         self._manager.pan_drag_moved(self._canvas, px, self._drag_start_px)
                     return False
             self._manager.cursor_moved(self._canvas, px)
-        elif etype == QEvent.MouseButtonRelease:
+        elif etype == QEvent.Type.MouseButtonRelease:
             pos = event.pos()
             px = QPointF(float(pos.x()), float(pos.y()))
-            was_middle = self._middle_panning or event.button() == Qt.MiddleButton
+            was_middle = self._middle_panning or event.button() == Qt.MouseButton.MiddleButton
             was_drag = self._did_drag
             self._middle_panning = False
             self._mouse_pressed = False
@@ -514,7 +512,7 @@ class _CanvasCursorFilter(QObject):
                 return False
             if (
                 not was_drag
-                and event.button() == Qt.LeftButton
+                and event.button() == Qt.MouseButton.LeftButton
                 and self._manager.pin_on_click
                 and not self._manager.should_preserve_cursor(self._canvas)
             ):
@@ -574,9 +572,7 @@ class CrosshairOverlayManager(QObject):
         if canvases:
             self.sync_canvases(canvases)
 
-    # ------------------------------------------------------------------
     # Properties
-    # ------------------------------------------------------------------
     @property
     def enabled(self) -> bool:
         return self._enabled
@@ -649,15 +645,16 @@ class CrosshairOverlayManager(QObject):
             try:
                 if bool(self._should_preserve_cursor_cb()):
                     return True
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         check_canvases = [canvas] if _alive(canvas) else self.canvases
         for c in check_canvases:
             if not _alive(c) or not hasattr(c, "mapTool"):
                 continue
             try:
                 tool = c.mapTool()
-            except Exception:
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
                 continue
             if tool is None:
                 continue
@@ -665,8 +662,8 @@ class CrosshairOverlayManager(QObject):
                 try:
                     if bool(tool.isEditTool()):
                         return True
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             cls_name = tool.__class__.__name__.lower()
             if any(
                 tok in cls_name
@@ -675,9 +672,7 @@ class CrosshairOverlayManager(QObject):
                 return True
         return False
 
-    # ------------------------------------------------------------------
     # Settings & Styling
-    # ------------------------------------------------------------------
     def set_enabled(self, enabled: bool) -> None:
         target = bool(enabled)
         changed = self._enabled != target
@@ -777,9 +772,7 @@ class CrosshairOverlayManager(QObject):
         self._nudge_meters = max(0.1, min(50000.0, float(meters)))
         return self._nudge_meters
 
-    # ------------------------------------------------------------------
     # Dynamic Multi-Canvas Binding
-    # ------------------------------------------------------------------
     def attach_canvas(self, canvas: QgsMapCanvas) -> CrosshairViewportOverlay:
         existing = self._items.get(canvas)
         if existing is not None:
@@ -839,29 +832,29 @@ class CrosshairOverlayManager(QObject):
                     vp = canvas.viewport()
                     if vp is not None:
                         vp.removeEventFilter(filt)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             try:
                 canvas.extentsChanged.disconnect(self._on_canvas_extents_changed)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
             try:
                 canvas.destroyed.disconnect(self._on_canvas_destroyed)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
         if filt is not None and _alive(filt):
             try:
                 filt.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         if item is not None and _alive(item):
             try:
                 item.hide()
                 item.setParent(None)
                 item.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def sync_canvases(self, canvases: Sequence[QgsMapCanvas]) -> None:
         desired = [c for c in canvases if _alive(c)]
@@ -895,9 +888,7 @@ class CrosshairOverlayManager(QObject):
             if not _alive(canvas):
                 self.detach_canvas(canvas)
 
-    # ------------------------------------------------------------------
     # CRS & Live Coordinate Formatting
-    # ------------------------------------------------------------------
     def _canvas_crs(self, canvas: Optional[QgsMapCanvas]) -> QgsCoordinateReferenceSystem:
         if _alive(canvas):
             crs = canvas.mapSettings().destinationCrs()
@@ -937,9 +928,7 @@ class CrosshairOverlayManager(QObject):
         self.coordinate_updated.emit(formatted)
         return formatted
 
-    # ------------------------------------------------------------------
     # Mouse & Drag Synchronization
-    # ------------------------------------------------------------------
     def cursor_moved(self, canvas: QgsMapCanvas, px: QPointF) -> None:
         if not self._enabled or not _alive(canvas):
             return
@@ -1090,9 +1079,7 @@ class CrosshairOverlayManager(QObject):
                 item.sync_geometry_to_viewport(raise_overlay=False)
         self._apply_pixel(self._follow_canvas, self._follow_px)
 
-    # ------------------------------------------------------------------
     # Mode, Nudge, and Smart Go-To
-    # ------------------------------------------------------------------
     def _sync_cursors_for_mode(self) -> None:
         if not self._enabled or self._mode == CrosshairMode.STATIONARY:
             for filt in list(self._filters.values()):
@@ -1128,8 +1115,8 @@ class CrosshairOverlayManager(QObject):
                     if target.rect().contains(local_pt):
                         self._apply_pixel(canvas, QPointF(float(local_pt.x()), float(local_pt.y())))
                         return
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
         if _alive(self._last_hover_canvas) and self._last_hover_px is not None:
             self._apply_pixel(self._last_hover_canvas, self._last_hover_px)
 

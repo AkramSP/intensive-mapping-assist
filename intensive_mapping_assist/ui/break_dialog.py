@@ -6,43 +6,25 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-try:
-    from qgis.PyQt.QtCore import QSize, Qt
-    from qgis.PyQt.QtGui import QIcon, QPixmap
-    from qgis.PyQt.QtWidgets import (
-        QDialog,
-        QFrame,
-        QHBoxLayout,
-        QLabel,
-        QPushButton,
-        QVBoxLayout,
-        QWidget,
-    )
-except ImportError:  # pragma: no cover
-    from PyQt5.QtCore import QSize, Qt  # type: ignore[no-redef]
-    from PyQt5.QtGui import QIcon, QPixmap  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import (  # type: ignore[no-redef]
-        QDialog,
-        QFrame,
-        QHBoxLayout,
-        QLabel,
-        QPushButton,
-        QVBoxLayout,
-        QWidget,
-    )
+from qgis.PyQt.QtCore import QSize, Qt
+from qgis.PyQt.QtGui import QIcon, QPixmap
+from qgis.PyQt.QtWidgets import (
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 try:
     from qgis.PyQt.QtSvg import QSvgWidget
 
     _HAS_QTSVG = True
-except ImportError:  # pragma: no cover
-    try:
-        from PyQt5.QtSvg import QSvgWidget  # type: ignore[no-redef]
-
-        _HAS_QTSVG = True
-    except ImportError:
-        QSvgWidget = None  # type: ignore[assignment, misc]
-        _HAS_QTSVG = False
+except ImportError:
+    QSvgWidget = None
+    _HAS_QTSVG = False
 
 from ..core.break_timer import AvatarSpec
 from ..core.icon_factory import format_tooltip, get_icon
@@ -67,14 +49,14 @@ def build_avatar_widget(
     lbl = QLabel(parent)
     lbl.setObjectName("AvatarImageLabel")
     lbl.setFixedSize(size, size)
-    lbl.setAlignment(Qt.AlignCenter)
+    lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
     pm = QPixmap()
     if image_path.is_file():
         pm.load(str(image_path))
         if pm.isNull() and is_svg:
             pm = QIcon(str(image_path)).pixmap(QSize(size, size))
     if not pm.isNull():
-        lbl.setPixmap(pm.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        lbl.setPixmap(pm.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
     else:
         lbl.setText(fallback_text)
     return lbl
@@ -132,7 +114,7 @@ class BreakReminderDialog(QDialog):
             size=self.AVATAR_SIZE_PX,
             fallback_text=avatar_spec.display_name[:3].upper(),
         )
-        card_row.addWidget(self.avatar_widget, 0, Qt.AlignTop)
+        card_row.addWidget(self.avatar_widget, 0, Qt.AlignmentFlag.AlignTop)
 
         col = QVBoxLayout()
         col.setSpacing(6)
@@ -144,7 +126,7 @@ class BreakReminderDialog(QDialog):
             "font-size: 10.5px; font-weight: 700; padding: 1px 6px; }"
         )
         badge.setSizePolicy(badge.sizePolicy().horizontalPolicy(), badge.sizePolicy().verticalPolicy())
-        col.addWidget(badge, 0, Qt.AlignLeft)
+        col.addWidget(badge, 0, Qt.AlignmentFlag.AlignLeft)
 
         self.lbl_title = QLabel(f"Time for a quick break ({int(break_minutes)} min)", card)
         self.lbl_title.setStyleSheet("font-size: 14px; font-weight: 700; color: #0f172a;")
@@ -173,7 +155,7 @@ class BreakReminderDialog(QDialog):
             f"Breaks taken: {int(breaks_taken)}",
             self,
         )
-        self.lbl_stats.setAlignment(Qt.AlignCenter)
+        self.lbl_stats.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_stats.setStyleSheet(
             "background-color: #f1f5f9; border: 1px solid #e2e8f0; "
             "border-radius: 6px; padding: 6px 10px; "
@@ -219,9 +201,9 @@ class BreakReminderDialog(QDialog):
         self.reject()
 
     def done(self, result: int) -> None:
-        self.choice = "break" if result == QDialog.Accepted else "snooze"
+        self.choice = "break" if result == QDialog.DialogCode.Accepted else "snooze"
         super().done(result)
 
     def exec_choice(self) -> str:
-        self.exec_()
+        self.exec()
         return self.choice

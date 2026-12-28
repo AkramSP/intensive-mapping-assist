@@ -3,24 +3,22 @@
 
 from __future__ import annotations
 
+import logging
+
 from dataclasses import dataclass
 from enum import Enum
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, QPointF, QRectF, Qt
-    from qgis.PyQt.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPaintEvent, QPen
-    from qgis.PyQt.QtWidgets import QWidget
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, QPointF, QRectF, Qt  # type: ignore[no-redef]
-    from PyQt5.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPaintEvent, QPen  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QWidget  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, QPointF, QRectF, Qt
+from qgis.PyQt.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPaintEvent, QPen
+from qgis.PyQt.QtWidgets import QWidget
 
 from qgis.core import QgsUnitTypes
 from qgis.gui import QgsMapCanvas
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _alive(obj: Optional[QObject]) -> bool:
@@ -172,12 +170,12 @@ def meters_per_pixel_for_canvas(canvas: QgsMapCanvas) -> float:
         return mupp * (111320.0 * max(0.05, math.cos(math.radians(lat))))
     try:
         factor = float(
-            QgsUnitTypes.fromUnitToUnitFactor(crs.mapUnits(), QgsUnitTypes.DistanceMeters)
+            QgsUnitTypes.fromUnitToUnitFactor(crs.mapUnits(), QgsUnitTypes.DistanceUnit.DistanceMeters)
         )
         if factor > 0.0 and math.isfinite(factor):
             return mupp * factor
-    except Exception:
-        pass
+    except Exception as exc:
+        LOGGER.debug("Ignored non-fatal error: %s", exc)
     return mupp
 
 
@@ -293,9 +291,9 @@ class LiveScaleBarOverlay(QWidget):
         self._last_metrics: Optional[ScaleBarMetrics] = None
         self._override_mupp: Optional[float] = None
 
-        self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-        self.setAttribute(Qt.WA_NoSystemBackground, True)
-        self.setFocusPolicy(Qt.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.sync_geometry_to_viewport(raise_overlay=True)
         self.show()
 
@@ -351,7 +349,7 @@ class LiveScaleBarOverlay(QWidget):
         if changed or raise_overlay:
             self.raise_()
 
-    def paintEvent(self, event: QPaintEvent) -> None:  # type: ignore[override]
+    def paintEvent(self, event: QPaintEvent) -> None:
         painter = QPainter(self)
         self.paint(painter, force=False)
         painter.end()
@@ -378,7 +376,7 @@ class LiveScaleBarOverlay(QWidget):
             return
 
         painter.save()
-        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
         alpha = int(round(255 * (self._opacity / 100.0)))
         fg = QColor(self._color)
@@ -388,7 +386,7 @@ class LiveScaleBarOverlay(QWidget):
         halo.setAlpha(int(alpha * 0.85))
 
         font = QFont("Consolas", 8)
-        font.setStyleHint(QFont.SansSerif)
+        font.setStyleHint(QFont.StyleHint.SansSerif)
         font.setBold(True)
         painter.setFont(font)
         fm = QFontMetricsF(font)
@@ -442,9 +440,9 @@ class LiveScaleBarOverlay(QWidget):
         base_y = by + box_h - pad_y - label_h + 1.0
 
         def _draw_line_with_halo(p1: QPointF, p2: QPointF, width: float) -> None:
-            painter.setPen(QPen(halo, width + 2.2, Qt.SolidLine, Qt.RoundCap))
+            painter.setPen(QPen(halo, width + 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             painter.drawLine(p1, p2)
-            painter.setPen(QPen(fg, width, Qt.SolidLine, Qt.RoundCap))
+            painter.setPen(QPen(fg, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             painter.drawLine(p1, p2)
 
         def _draw_text_halo(tx: float, ty: float, text: str) -> None:
@@ -460,7 +458,7 @@ class LiveScaleBarOverlay(QWidget):
             bar_h = 7.0
             top_y = base_y - bar_h
             # Halo border
-            painter.setBrush(Qt.NoBrush)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(halo, 3.0))
             painter.drawRect(QRectF(x0, top_y, bar_len, bar_h))
             for i in range(metrics.divisions):
@@ -613,7 +611,7 @@ class LiveScaleBarManager(QObject):
         }
         for ov in list(self._overlays.values()):
             if _alive(ov):
-                ov.configure(**self._config)  # type: ignore[arg-type]
+                ov.configure(**self._config)
                 ov.setVisible(self._enabled)
 
     def sync_canvases(
@@ -641,7 +639,7 @@ class LiveScaleBarManager(QObject):
                 self.attach_canvas(c)
             else:
                 ov = self._overlays[c]
-                ov.configure(**self._config)  # type: ignore[arg-type]
+                ov.configure(**self._config)
                 ov.sync_geometry_to_viewport(raise_overlay=False)
                 ov.setVisible(self._enabled)
 
@@ -650,7 +648,7 @@ class LiveScaleBarManager(QObject):
         if existing is not None and _alive(existing):
             return existing
         ov = LiveScaleBarOverlay(canvas)
-        ov.configure(**self._config)  # type: ignore[arg-type]
+        ov.configure(**self._config)
         ov.setVisible(self._enabled)
         self._overlays[canvas] = ov
 
@@ -676,29 +674,29 @@ class LiveScaleBarManager(QObject):
                     vp = canvas.viewport()
                     if vp is not None:
                         vp.removeEventFilter(filt)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             for sig in (canvas.extentsChanged, canvas.scaleChanged):
                 try:
                     sig.disconnect(self._on_canvas_changed)
-                except (TypeError, RuntimeError):
-                    pass
+                except (TypeError, RuntimeError) as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             try:
                 canvas.destroyed.disconnect(self._on_canvas_destroyed)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         if filt is not None and _alive(filt):
             try:
                 filt.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         if ov is not None and _alive(ov):
             try:
                 ov.hide()
                 ov.setParent(None)
                 ov.deleteLater()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def detach_all(self) -> None:
         for canvas in list(set(self._overlays.keys()) | set(self._filters.keys())):
@@ -726,8 +724,8 @@ class _ScaleBarResizeFilter(QObject):
         super().__init__(canvas)
         self._overlay = overlay
 
-    def eventFilter(self, _watched: QObject, event: QEvent) -> bool:  # noqa: N802
-        if event.type() == QEvent.Resize and _alive(self._overlay):
+    def eventFilter(self, _watched: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Resize and _alive(self._overlay):
             self._overlay.sync_geometry_to_viewport(raise_overlay=True)
             self._overlay.update()
         return False

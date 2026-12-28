@@ -9,25 +9,16 @@ import json
 import logging
 import os
 from pathlib import Path
-import random
+import secrets
 from typing import Any, Callable, Dict, Optional, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
-    from qgis.PyQt.QtWidgets import QWidget
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QWidget  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtWidgets import QWidget
 
-try:
-    from qgis.core import QgsApplication
+from qgis.core import QgsApplication
 
-    _HAS_QGIS_APP = True
-except ImportError:  # pragma: no cover
-    QgsApplication = None  # type: ignore[assignment]
-    _HAS_QGIS_APP = False
+_HAS_QGIS_APP = True
 
 LOGGER = logging.getLogger("intensive_mapping_assist.break_timer")
 
@@ -232,7 +223,7 @@ def resolve_avatar_spec_and_path(
         norm = "cat"
 
     if norm == "random":
-        spec = random.choice(AVATAR_CATALOG)
+        spec = secrets.choice(AVATAR_CATALOG)
         return spec, spec.svg_path, False
     if norm == "rotate":
         spec = AVATAR_CATALOG[abs(int(rotation_index)) % len(AVATAR_CATALOG)]
@@ -247,8 +238,8 @@ def _default_log_path() -> Path:
             base = QgsApplication.qgisSettingsDirPath()
             if base:
                 return Path(base) / "intensive_mapping_assist_timer.json"
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
     return Path.home() / ".intensive_mapping_assist" / "timer.json"
 
 
@@ -299,9 +290,7 @@ class BreakTimerManager(QObject):
         self._timer.setInterval(1000)
         self._timer.timeout.connect(self._on_tick)
 
-    # ------------------------------------------------------------------
     # Properties
-    # ------------------------------------------------------------------
     @property
     def log_path(self) -> Path:
         return self._log_path
@@ -358,9 +347,7 @@ class BreakTimerManager(QObject):
     def daily_logs(self) -> Dict[str, Dict[str, int]]:
         return {k: dict(v) for k, v in self._daily_logs.items()}
 
-    # ------------------------------------------------------------------
     # Persistence
-    # ------------------------------------------------------------------
     def _today_key(self) -> str:
         return self._now_provider().strftime("%Y-%m-%d")
 
@@ -409,9 +396,7 @@ class BreakTimerManager(QObject):
             LOGGER.debug("Break timer save skipped: %s", exc)
             return None
 
-    # ------------------------------------------------------------------
     # Configuration & Controls
-    # ------------------------------------------------------------------
     def apply_settings(self, settings: object) -> None:
         self.set_interval_minutes(int(getattr(settings, "break_interval_minutes", DEFAULT_BREAK_MINUTES)))
         self._snooze_seconds = (
@@ -513,9 +498,7 @@ class BreakTimerManager(QObject):
         self._modal_open = False
         self._emit_tick()
 
-    # ------------------------------------------------------------------
     # MainWindow Auto-Pause on Minimize / Close
-    # ------------------------------------------------------------------
     def attach_main_window(self, main_window: Optional[QWidget]) -> None:
         if main_window is self._watched_window:
             return
@@ -524,8 +507,8 @@ class BreakTimerManager(QObject):
             try:
                 main_window.installEventFilter(self)
                 self._watched_window = main_window
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def detach_main_window(self) -> None:
         win = self._watched_window
@@ -534,16 +517,16 @@ class BreakTimerManager(QObject):
         if _alive(win):
             try:
                 win.removeEventFilter(self)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched is not self._watched_window or not _alive(watched):
             return False
         etype = event.type()
-        if etype == QEvent.WindowStateChange and self._auto_pause_minimize:
+        if etype == QEvent.Type.WindowStateChange and self._auto_pause_minimize:
             try:
-                minimized = bool(watched.windowState() & Qt.WindowMinimized)
+                minimized = bool(watched.windowState() & Qt.WindowState.WindowMinimized)
             except Exception:
                 minimized = False
             if minimized:
@@ -555,7 +538,7 @@ class BreakTimerManager(QObject):
             elif self._paused_by_minimize:
                 self._paused_by_minimize = False
                 self.start()
-        elif etype == QEvent.Close:
+        elif etype == QEvent.Type.Close:
             self._paused_by_minimize = False
             if self.is_running:
                 self.pause()
@@ -563,9 +546,7 @@ class BreakTimerManager(QObject):
                 self.save_state()
         return False
 
-    # ------------------------------------------------------------------
     # Tick & Dialog
-    # ------------------------------------------------------------------
     def _on_tick(self) -> None:
         if self._is_paused or self._modal_open:
             return
@@ -634,8 +615,8 @@ class BreakTimerManager(QObject):
             self._timer.stop()
             try:
                 self._timer.timeout.disconnect(self._on_tick)
-            except (TypeError, RuntimeError):
-                pass
+            except (TypeError, RuntimeError) as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
             self._timer.deleteLater()
         self._timer = None
         self._modal_open = False

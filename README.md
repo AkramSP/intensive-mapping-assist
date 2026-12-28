@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Qt-5%20%2F%206%20Ready-41CD52?logo=qt&logoColor=white" alt="Qt5 and Qt6 ready">
   <img src="https://img.shields.io/badge/Dependencies-None-0D9488" alt="No external dependencies">
   <img src="https://img.shields.io/badge/License-GPL%20v3.0-blue" alt="GPL v3.0">
-  <img src="https://img.shields.io/badge/Version-1.0.1-f59e0b" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/Version-1.0.2-f59e0b" alt="Version 1.0.2">
 </p>
 
 <p align="center">
@@ -118,7 +118,7 @@ You can change or clear any shortcut in **Settings > Keyboard Shortcuts**.
 3. Click **Install Plugin**.
 
 ### Option 2: Install from ZIP (available now)
-1. Download `intensive_mapping_assist_v1.0.1.zip` from the [GitHub Releases](https://github.com/AkramSP/intensive-mapping-assist/releases) page.
+1. Download `intensive_mapping_assist_v1.0.2.zip` from the [GitHub Releases](https://github.com/AkramSP/intensive-mapping-assist/releases) page.
 2. Open QGIS and go to **Plugins > Manage and Install Plugins... > Install from ZIP**.
 3. Select the downloaded ZIP file and click **Install Plugin**.
 4. Make sure **Intensive Mapping Assist** is ticked under the **Installed** tab.
@@ -151,6 +151,11 @@ python build_release.py
 ---
 
 ## Changelog
+
+### 1.0.2
+- Resolved all QGIS repository security scan findings (replaced `random` with `secrets` and logged handled exceptions).
+- Updated all Qt imports, dialog `exec()` calls, and scoped enums for full Qt5 and Qt6 compatibility.
+- Cleaned up code comments and formatting.
 
 ### 1.0.1
 - Renamed the main tab to "Mapping Tools" and simplified technical wording across the plugin and documentation.

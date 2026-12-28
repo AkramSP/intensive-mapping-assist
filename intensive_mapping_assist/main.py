@@ -7,16 +7,10 @@ import logging
 from pathlib import Path
 from typing import Any, Optional, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import Qt, QTimer
-    from qgis.PyQt.QtGui import QIcon
-    from qgis.PyQt.QtWidgets import QAction
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import Qt, QTimer  # type: ignore[no-redef]
-    from PyQt5.QtGui import QIcon  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QAction  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction
 
 from .core.break_timer import BreakTimerManager
 from .core.crosshair_overlay import CrosshairOverlayManager
@@ -72,7 +66,7 @@ class IntensiveMappingAssistPlugin:
         self._last_canvas_ids: Tuple[int, ...] = ()
         self._last_dock_ids: Tuple[int, ...] = ()
 
-    def initGui(self) -> None:  # noqa: N802
+    def initGui(self) -> None:
         main_window = (
             self.iface.mainWindow()
             if self.iface is not None and hasattr(self.iface, "mainWindow")
@@ -217,8 +211,8 @@ class IntensiveMappingAssistPlugin:
             if self.iface is not None and hasattr(self.iface, "removeDockWidget"):
                 try:
                     self.iface.removeDockWidget(self.dock)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             self.dock.hide()
             self.dock.deleteLater()
         self.dock = None
@@ -228,13 +222,13 @@ class IntensiveMappingAssistPlugin:
                 if hasattr(self.iface, "removeToolBarIcon"):
                     try:
                         self.iface.removeToolBarIcon(self._action)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
                 if hasattr(self.iface, "removePluginMenu"):
                     try:
                         self.iface.removePluginMenu(self.MENU_NAME, self._action)
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
             self._action.deleteLater()
         self._action = None
 

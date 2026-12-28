@@ -5,16 +5,10 @@ from __future__ import annotations
 
 from typing import Dict
 
-try:
-    from qgis.PyQt.QtCore import QByteArray, QSize, Qt
-    from qgis.PyQt.QtGui import QIcon, QPainter, QPixmap
-    from qgis.PyQt.QtSvg import QSvgRenderer
-    from qgis.PyQt.QtWidgets import QAbstractButton, QToolButton
-except ImportError:  # pragma: no cover
-    from PyQt5.QtCore import QByteArray, QSize, Qt  # type: ignore[no-redef]
-    from PyQt5.QtGui import QIcon, QPainter, QPixmap  # type: ignore[no-redef]
-    from PyQt5.QtSvg import QSvgRenderer  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QAbstractButton, QToolButton  # type: ignore[no-redef]
+from qgis.PyQt.QtCore import QByteArray, QSize, Qt
+from qgis.PyQt.QtGui import QIcon, QPainter, QPixmap
+from qgis.PyQt.QtSvg import QSvgRenderer
+from qgis.PyQt.QtWidgets import QAbstractButton, QToolButton
 
 
 _SVG_PATHS: Dict[str, str] = {
@@ -179,9 +173,9 @@ class IconFactory:
         )
         renderer = QSvgRenderer(QByteArray(svg_xml.encode("utf-8")))
         pixmap = QPixmap(size, size)
-        pixmap.fill(Qt.transparent)
+        pixmap.fill(Qt.GlobalColor.transparent)
         painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         renderer.render(painter)
         painter.end()
 
@@ -221,7 +215,7 @@ def style_icon_button(
     button.setToolTip(format_tooltip(title, description, shortcut))
     if isinstance(button, QToolButton):
         button.setToolButtonStyle(
-            Qt.ToolButtonTextBesideIcon if label else Qt.ToolButtonIconOnly
+            Qt.ToolButtonStyle.ToolButtonTextBesideIcon if label else Qt.ToolButtonStyle.ToolButtonIconOnly
         )
     elif not label:
         button.setFixedWidth(max(icon_size + 12, 28))

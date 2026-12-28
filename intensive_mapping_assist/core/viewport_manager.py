@@ -7,22 +7,13 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-try:
-    from qgis.PyQt import sip
-    from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
-    from qgis.PyQt.QtWidgets import QDockWidget, QMainWindow, QToolBar, QWidget
-except ImportError:  # pragma: no cover
-    from PyQt5 import sip  # type: ignore[no-redef]
-    from PyQt5.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal  # type: ignore[no-redef]
-    from PyQt5.QtWidgets import QDockWidget, QMainWindow, QToolBar, QWidget  # type: ignore[no-redef]
+from qgis.PyQt import sip
+from qgis.PyQt.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
+from qgis.PyQt.QtWidgets import QDockWidget, QMainWindow, QToolBar, QWidget
 
-try:
-    from qgis.gui import QgsMapCanvas
+from qgis.gui import QgsMapCanvas
 
-    _HAS_QGIS_GUI = True
-except ImportError:  # pragma: no cover
-    QgsMapCanvas = Any  # type: ignore[misc, assignment]
-    _HAS_QGIS_GUI = False
+_HAS_QGIS_GUI = True
 
 LOGGER = logging.getLogger("intensive_mapping_assist.viewport_manager")
 
@@ -111,9 +102,7 @@ class ViewportManager(QObject):
         self._debounce_timer.setInterval(self.DEBOUNCE_MS)
         self._debounce_timer.timeout.connect(self._on_debounced_layout_apply)
 
-    # ------------------------------------------------------------------
     # Properties
-    # ------------------------------------------------------------------
     @property
     def split_locked(self) -> bool:
         return self._split_locked
@@ -134,9 +123,7 @@ class ViewportManager(QObject):
     def locked_scale(self) -> float:
         return self._locked_scale
 
-    # ------------------------------------------------------------------
     # Discovery (General QGIS: main canvas + New Map View + plugin map docks)
-    # ------------------------------------------------------------------
     def get_main_window(self) -> Optional[QMainWindow]:
         if self._iface is None or not hasattr(self._iface, "mainWindow"):
             return None
@@ -175,16 +162,16 @@ class ViewportManager(QObject):
             try:
                 for c in self._iface.mapCanvases() or []:
                     _add(c)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
         mw = self.get_main_window()
         if mw is not None and _HAS_QGIS_GUI and isinstance(QgsMapCanvas, type):
             try:
                 for c in mw.findChildren(QgsMapCanvas):
                     _add(c)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         return found
 
     def discover_map_view_docks(self) -> List[QDockWidget]:
@@ -220,8 +207,8 @@ class ViewportManager(QObject):
                 if has_canvas:
                     seen_ids.add(id(dock))
                     docks.append(dock)
-        except Exception:
-            pass
+        except Exception as exc:
+            LOGGER.debug("Ignored non-fatal error: %s", exc)
         return docks
 
     def _canvas_inside_dock(self, dock: QDockWidget) -> Optional[Any]:
@@ -233,16 +220,14 @@ class ViewportManager(QObject):
                 for c in dock.findChildren(QgsMapCanvas):
                     if _alive(c) and c is not main_canvas:
                         return c
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         inner = dock.widget()
         if _alive(inner) and hasattr(inner, "width"):
             return inner
         return None
 
-    # ------------------------------------------------------------------
     # Header & Native Toolbar Hiding (Any Map View Dock)
-    # ------------------------------------------------------------------
     def _hide_dock_header(self, dock: QDockWidget) -> None:
         if not _alive(dock) or dock.isFloating():
             return
@@ -280,8 +265,8 @@ class ViewportManager(QObject):
                         self._hidden_toolbar_state[tb_key] = (tb, bool(not tb.isHidden()))
                     if not tb.isHidden():
                         tb.hide()
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def _restore_dock_header(self, dock_key: Optional[int] = None) -> None:
         keys = [dock_key] if dock_key is not None else list(self._hidden_header_state.keys())
@@ -295,18 +280,18 @@ class ViewportManager(QObject):
                 self._applying_layout = True
                 try:
                     dock.setTitleBarWidget(None)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
                 try:
                     dock.setContentsMargins(*saved_margins)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
                 self._applying_layout = prev
             if _alive(zero_bar):
                 try:
                     zero_bar.deleteLater()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
 
         if dock_key is None:
             for tb_key in list(self._hidden_toolbar_state.keys()):
@@ -314,8 +299,8 @@ class ViewportManager(QObject):
                 if _alive(tb) and was_visible:
                     try:
                         tb.show()
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def _restore_dock_toolbars(self, dock: QDockWidget) -> None:
         if not _alive(dock):
@@ -330,8 +315,8 @@ class ViewportManager(QObject):
                 if _alive(tb) and was_visible:
                     try:
                         tb.show()
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def set_headers_hidden(self, hidden: bool) -> None:
         desired = bool(hidden)
@@ -358,8 +343,8 @@ class ViewportManager(QObject):
                 if _alive(tb) and was_visible:
                     try:
                         tb.show()
-                    except Exception:
-                        pass
+                    except Exception as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
         elif self._headers_hidden or self._split_locked:
             self._apply_header_visibility()
 
@@ -372,9 +357,7 @@ class ViewportManager(QObject):
                 continue
             self._hide_dock_header(dock)
 
-    # ------------------------------------------------------------------
     # 50/50 Horizontal Split Lock
-    # ------------------------------------------------------------------
     @staticmethod
     def compute_target_dock_width(
         main_canvas_width: int,
@@ -451,7 +434,7 @@ class ViewportManager(QObject):
         target_dock_w, expected_w = self.compute_target_dock_width(main_w, dock_w, sec_w)
         self._applying_layout = True
         try:
-            mw.resizeDocks([dock], [target_dock_w], Qt.Horizontal)
+            mw.resizeDocks([dock], [target_dock_w], Qt.Orientation.Horizontal)
         except Exception as exc:
             msg = f"50/50 split failed: {exc}"
             LOGGER.warning(msg)
@@ -464,9 +447,7 @@ class ViewportManager(QObject):
         self.status_changed.emit(msg)
         return True, msg
 
-    # ------------------------------------------------------------------
     # Scale Snap & Scale Lock
-    # ------------------------------------------------------------------
     def snap_scale(self, scale: float) -> bool:
         target = float(scale)
         if target <= 0.0:
@@ -529,24 +510,22 @@ class ViewportManager(QObject):
                 cur = float(canvas.scale()) if hasattr(canvas, "scale") else 0.0
                 if abs(cur - target) > max(1.0, target * 0.005):
                     canvas.zoomScale(target)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
             finally:
                 self._enforcing_scale = False
 
         return _restore
 
-    # ------------------------------------------------------------------
     # Signal / Event Filter Hooks
-    # ------------------------------------------------------------------
     def refresh_hooks(self) -> None:
         mw = self.get_main_window()
         if mw is not self._filtered_main_window:
             if _alive(self._filtered_main_window):
                 try:
                     self._filtered_main_window.removeEventFilter(self)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
             self._filtered_main_window = mw if _alive(mw) else None
             if self._filtered_main_window is not None:
                 self._filtered_main_window.installEventFilter(self)
@@ -565,8 +544,8 @@ class ViewportManager(QObject):
                     ):
                         try:
                             sig.disconnect(slot)
-                        except (TypeError, RuntimeError):
-                            pass
+                        except (TypeError, RuntimeError) as exc:
+                            LOGGER.debug("Ignored non-fatal error: %s", exc)
                 self._hooked_docks.remove(old_dock)
         for dock in current_docks:
             if dock not in self._hooked_docks:
@@ -584,16 +563,16 @@ class ViewportManager(QObject):
                 if _alive(old_c) and hasattr(old_c, "scaleChanged"):
                     try:
                         old_c.scaleChanged.disconnect(self._on_canvas_scale_changed)
-                    except (TypeError, RuntimeError):
-                        pass
+                    except (TypeError, RuntimeError) as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
                 self._hooked_canvases.remove(old_c)
         for c in current_canvases:
             if c not in self._hooked_canvases and hasattr(c, "scaleChanged"):
                 try:
                     c.scaleChanged.connect(self._on_canvas_scale_changed)
                     self._hooked_canvases.append(c)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
 
     def _schedule_layout_apply(self) -> None:
         if (self._split_locked or self._headers_hidden) and not self._applying_layout:
@@ -617,12 +596,12 @@ class ViewportManager(QObject):
         if self._split_locked or self._headers_hidden:
             self._schedule_layout_apply()
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if (
             self._split_locked
             and not self._applying_layout
             and watched is self._filtered_main_window
-            and event.type() == QEvent.Resize
+            and event.type() == QEvent.Type.Resize
         ):
             self._schedule_layout_apply()
         return False
@@ -638,8 +617,8 @@ class ViewportManager(QObject):
         if _alive(self._filtered_main_window):
             try:
                 self._filtered_main_window.removeEventFilter(self)
-            except Exception:
-                pass
+            except Exception as exc:
+                LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._filtered_main_window = None
 
         for dock in list(self._hooked_docks):
@@ -651,14 +630,14 @@ class ViewportManager(QObject):
                 ):
                     try:
                         sig.disconnect(slot)
-                    except (TypeError, RuntimeError):
-                        pass
+                    except (TypeError, RuntimeError) as exc:
+                        LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._hooked_docks.clear()
 
         for c in list(self._hooked_canvases):
             if _alive(c) and hasattr(c, "scaleChanged"):
                 try:
                     c.scaleChanged.disconnect(self._on_canvas_scale_changed)
-                except (TypeError, RuntimeError):
-                    pass
+                except (TypeError, RuntimeError) as exc:
+                    LOGGER.debug("Ignored non-fatal error: %s", exc)
         self._hooked_canvases.clear()
